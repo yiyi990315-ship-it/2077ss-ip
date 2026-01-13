@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keep儿童泳装IP设计调研报告</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: #fafafa;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        .toolbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 12px;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .toolbar button {
+            padding: 8px 16px;
+            border: 1px solid #e8e8e8;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            color: #333;
+        }
+
+        .toolbar button:hover {
+            background: #f5f5f5;
+            border-color: #ccc;
+        }
+
+        .toolbar button.active {
+            background: #000;
+            color: #fff;
+            border-color: #000;
+        }
+
+        .edit-mode-indicator {
+            margin-left: auto;
+            font-size: 12px;
+            color: #999;
+            padding: 4px 12px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 80px 40px 60px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 80px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+            color: #000;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #666;
+            font-weight: 300;
+        }
+
+        .editable {
+            position: relative;
+            cursor: text;
+            transition: all 0.2s ease;
+        }
+
+        .edit-mode .editable {
+            background: #fffacd;
+            padding: 4px 8px;
+            border-radius: 4px;
+            outline: 2px dashed #ffd700;
+        }
+
+        .edit-mode .editable:hover {
+            background: #fff8dc;
+        }
+
+        section {
+            margin-bottom: 80px;
+        }
+
+        h2 {
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f0f0f0;
+            color: #000;
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 500;
+            margin-top: 32px;
+            margin-bottom: 16px;
+            color: #000;
+        }
+
+        p {
+            font-size: 15px;
+            color: #555;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        .strategy-item {
+            background: #fff;
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 8px;
+            border-left: 4px solid #f0f0f0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .strategy-item:hover {
+            border-left-color: #000;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+
+        .strategy-item h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #000;
+        }
+
+        .strategy-item p {
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .image-container {
+            position: relative;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 200px;
+            background: #f0f0f0;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .edit-mode .image-placeholder:hover {
+            background: #e8e8e8;
+            border-color: #bbb;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .edit-mode .remove-image {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 32px 0;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        th {
+            background: #f8f8f8;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 1px solid #e8e8e8;
+            color: #000;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin: 32px 0;
+        }
+
+        .feature-item {
+            padding: 24px;
+            background: #fff;
+            border-radius: 8px;
+            border-left: 3px solid #f0f0f0;
+        }
+
+        .feature-item strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: #000;
+        }
+
+        .feature-item p {
+            font-size: 14px;
+            color: #666;
+            margin: 0;
+        }
+
+        .ip-direction {
+            background: #fff;
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 8px;
+            border-left: 4px solid #f0f0f0;
+        }
+
+        .ip-direction h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #000;
+        }
+
+        .ip-emoji {
+            font-size: 24px;
+            margin-right: 8px;
+        }
+
+        .rating {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .ip-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .ip-content p {
+            margin: 0;
+            text-align: left;
+        }
+
+        .tier-label {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 24px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .success-factor {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin: 32px 0;
+        }
+
+        .factor-item {
+            padding: 20px;
+            background: #f8f8f8;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .factor-item strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #000;
+            font-size: 15px;
+        }
+
+        .conclusion {
+            background: #f8f8f8;
+            padding: 40px;
+            border-radius: 8px;
+            margin-top: 40px;
+            border-left: 4px solid #000;
+        }
+
+        .conclusion p {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .conclusion strong {
+            color: #000;
+        }
+
+        footer {
+            text-align: center;
+            padding-top: 40px;
+            margin-top: 80px;
+            border-top: 1px solid #e8e8e8;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input[type="text"],
+        .modal-content textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .modal-content textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-buttons button {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .modal-buttons button.confirm {
+            background: #000;
+            color: #fff;
+            border-color: #000;
+        }
+
+        .modal-buttons button.confirm:hover {
+            background: #333;
+        }
+
+        .modal-buttons button:hover {
+            background: #f5f5f5;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 80px 20px 60px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            .ip-content {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 12px;
+            }
+
+            .toolbar {
+                flex-wrap: wrap;
+                height: auto;
+                padding: 10px;
+            }
+
+            .toolbar button {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button id="editToggle" class="active">编辑模式</button>
+        <button id="addImageBtn">插入图片</button>
+        <button id="saveBtn">保存</button>
+        <div class="edit-mode-indicator" id="indicator">编辑模式已启用</div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1 class="editable">Keep儿童泳装IP设计调研</h1>
+            <p class="subtitle editable">关键洞察与推荐方案</p>
+        </header>
+
+        <section>
+            <h2 class="editable">调研结论</h2>
+            <p class="editable">通过对国内外知名儿童泳装品牌的深入调研，我发现了儿童泳装IP设计的三种主要策略和成功规律。</p>
+        </section>
+
+        <section>
+            <h2 class="editable">一、三种主流IP策略</h2>
+            
+            <div class="strategy-item">
+                <h4 class="editable">策略1：功能性设计 + 包装创意</h4>
+                <p class="editable">泳装本身采用简洁、专业的设计，强调功能性，IP形象主要体现在包装、吊牌、配饰上。采用海洋生物主题（如异型包装盒、海洋生物吊牌），营造"轻松愉快的游泳感觉"。这种策略不过度卡通化，保持专业感，增强购物体验和品牌记忆，泳装本身设计灵活性大，最适合强调专业性、功能性、运动性的品牌。</p>
+            </div>
+
+            <div class="strategy-item">
+                <h4 class="editable">策略2：现代极简 + 活泼色彩</h4>
+                <p class="editable">采用几何图案和色块设计，强调色彩搭配（彩虹色系、撞色搭配），设计现代、简约、充满活力，不依赖具体的角色形象。这种策略视觉冲击力强，设计风格前卫、国际化，易于衍生和变化，最适合追求现代感、专业感、国际范的品牌。</p>
+            </div>
+
+            <div class="strategy-item">
+                <h4 class="editable">策略3：角色形象 + 大面积呈现</h4>
+                <p class="editable">采用高度可识别的角色形象，角色形象满印或大面积呈现在泳装正面，配合鲜艳、活泼的色彩，强调故事性和趣味性。这种策略具有极高的品牌认知度和强大的视觉吸引力，容易获得儿童和家长的喜爱，但需要强大的IP资源或授权成本高，品牌自主性受限。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="editable">二、成功儿童泳装IP的共同特征</h2>
+            
+            <div class="feature-list">
+                <div class="feature-item">
+                    <strong class="editable">高认知度</strong>
+                    <p class="editable">所有成功的儿童泳装品牌都采用了大众熟知的元素。采用海洋生物（通用符号），采用彩虹色系（通用色彩），采用全球知名角色等。</p>
+                </div>
+
+                <div class="feature-item">
+                    <strong class="editable">简洁易识别</strong>
+                    <p class="editable">即使在小尺寸或远距离也能清晰辨认。海洋生物轮廓清晰，几何图案简洁有力，角色特征突出。</p>
+                </div>
+
+                <div class="feature-item">
+                    <strong class="editable">色彩活泼</strong>
+                    <p class="editable">采用鲜艳、充满活力的配色。蓝色、粉色、黄色等儿童喜爱的颜色，撞色搭配增加视觉冲击力，色彩本身成为IP的一部分。</p>
+                </div>
+
+                <div class="feature-item">
+                    <strong class="editable">故事性和情感</strong>
+                    <p class="editable">能够传达品牌理念或情感。传达"轻松愉快的游泳感觉"，传达"梦想、冒险、快乐"，传达"活泼、时尚、自由"。</p>
+                </div>
+
+                <div class="feature-item">
+                    <strong class="editable">多场景应用</strong>
+                    <p class="editable">IP形象可用于多个应用场景，包括泳装本身、包装和吊牌、配饰（泳帽、泳镜、沙滩巾等）、营销物料和社交媒体。</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="editable">三、国内外品牌的差异</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>维度</th>
+                        <th>国际专业品牌</th>
+                        <th>国内童装品牌</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>IP来源</strong></td>
+                        <td class="editable">自有创意设计</td>
+                        <td class="editable">多为授权合作</td>
+                    </tr>
+                    <tr>
+                        <td><strong>设计风格</strong></td>
+                        <td class="editable">简洁、专业、现代</td>
+                        <td class="editable">卡通、活泼、充满童趣</td>
+                    </tr>
+                    <tr>
+                        <td><strong>IP应用位置</strong></td>
+                        <td class="editable">包装、吊牌为主</td>
+                        <td class="editable">服装本身为主</td>
+                    </tr>
+                    <tr>
+                        <td><strong>品牌定位</strong></td>
+                        <td class="editable">功能性和性能</td>
+                        <td class="editable">趣味性和故事性</td>
+                    </tr>
+                    <tr>
+                        <td><strong>目标消费者</strong></td>
+                        <td class="editable">专业游泳者和家长</td>
+                        <td class="editable">儿童和家长</td>
+                    </tr>
+                    <tr>
+                        <td><strong>价格定位</strong></td>
+                        <td class="editable">中高端</td>
+                        <td class="editable">大众化</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2 class="editable">四、对Keep儿童泳装的建议</h2>
+            <p class="editable">Keep品牌定位为"自律给我自由"、"快乐运动、健康成长、自信"，这个定位介于专业运动品牌和儿童娱乐品牌之间，需要找到平衡点。</p>
+            <p class="editable">推荐采用"自有IP形象 + 简洁应用"的策略。核心思路包括三个方面：首先，选择一个基于自然元素的简洁IP形象，大众熟知（如太阳、星星、浪花等），简洁易识别（可在各种尺寸上清晰呈现），符合品牌理念（体现运动精神和健康成长）；其次，采用"现代极简 + 活泼色彩"的设计风格，不过度卡通化，保持专业感，色彩鲜艳活泼，吸引儿童，设计现代、国际化；最后，多场景应用，包括泳装（简洁图案或大面积单体形象）、包装和吊牌（强化IP形象）、配饰（泳帽、泳镜等）、营销物料（社交媒体、广告等）。</p>
+            <p class="editable">参考案例是小菊花模式，简洁、可爱、高度可识别，可大量应用于泳装和品牌标识，易于变换表情、颜色、姿态，长期积累品牌资产。</p>
+        </section>
+
+        <section>
+            <h2 class="editable">五、推荐的IP元素方向</h2>
+            <p class="editable">基于调研和Keep品牌定位，推荐以下IP元素（排序按推荐度）：</p>
+
+            <p class="tier-label editable">第一梯队（最推荐）</p>
+
+            <div class="ip-direction">
+                <h4 class="editable"><span class="ip-emoji">☁️</span>1. 小云朵</h4>
+                <div class="rating editable">认知度：⭐⭐⭐⭐⭐</div>
+                <div class="ip-content">
+                    <div>
+                        <p class="editable"><strong>与Keep的关联：</strong>云朵象征自由、轻盈、无限可能，完美诠释"自律给我自由"的品牌精神。云朵在天空中自由翱翔，就像孩子们在运动中释放自我、获得自由。</p>
+                    </div>
+                    <div>
+                        <p class="editable"><strong>设计优势：</strong>圆润柔和的形态天然亲切，极易识别和复制，可轻松变换表情、颜色、组合方式。</p>
+                    </div>
+                </div>
+                <p class="editable" style="margin-top: 12px; font-size: 14px; color: #666;"><strong>应用潜力：</strong>可单独呈现，也可多个云朵组成云群；可加上笑脸、眼睛等表情；可与太阳、彩虹等元素组合；可在各种尺寸上清晰呈现。</p>
+            </div>
+
+            <div class="ip-direction">
+                <h4 class="editable"><span class="ip-emoji">☀️</span>2. 小太阳</h4>
+                <div class="rating editable">认知度：⭐⭐⭐⭐⭐</div>
+                <div class="ip-content">
+                    <div>
+                        <p class="editable"><strong>与Keep的关联：</strong>像太阳一样，每天坚持升起，持续发光。象征活力、温暖、积极向上。</p>
+                    </div>
+                    <div>
+                        <p class="editable"><strong>设计优势：</strong>圆形+放射线条，极易识别和复制。</p>
+                    </div>
+                </div>
+                <p class="editable" style="margin-top: 12px; font-size: 14px; color: #666;"><strong>应用潜力：</strong>可加笑脸、戴墨镜、做运动姿势等变化。</p>
+            </div>
+
+            <div class="ip-direction">
+                <h4 class="editable"><span class="ip-emoji">⚡</span>3. 小闪电</h4>
+                <div class="rating editable">认知度：⭐⭐⭐⭐⭐</div>
+                <div class="ip-content">
+                    <div>
+                        <p class="editable"><strong>与Keep的关联：</strong>运动释放内在能量，快速、有力、充满爆发力。</p>
+                    </div>
+                    <div>
+                        <p class="editable"><strong>设计优势：</strong>锯齿状轮廓极具辨识度，视觉冲击力强。</p>
+                    </div>
+                </div>
+                <p class="editable" style="margin-top: 12px; font-size: 14px; color: #666;"><strong>应用潜力：</strong>可表现各种运动姿态和动感。</p>
+            </div>
+
+            <p class="tier-label editable">第二梯队（次推荐）</p>
+
+            <div class="ip-direction">
+                <h4 class="editable"><span class="ip-emoji">🌊</span>4. 小浪花</h4>
+                <p class="editable">与泳装场景天然结合，形态优美，充满动感，易于识别和应用。</p>
+            </div>
+
+            <div class="ip-direction">
+                <h4 class="editable"><span class="ip-emoji">⭐</span>5. 小星星</h4>
+                <p class="editable">儿童最喜爱的元素之一，几何形态清晰简洁，可单独或组成星群图案。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="editable">六、关键成功因素</h2>
+            <div class="success-factor">
+                <div class="factor-item">
+                    <strong class="editable">坚持一致性</strong>
+                    <p class="editable">长期使用同一IP形象，建立品牌资产。</p>
+                </div>
+                <div class="factor-item">
+                    <strong class="editable">多场景应用</strong>
+                    <p class="editable">在泳装、包装、配饰、营销等多个场景中应用。</p>
+                </div>
+                <div class="factor-item">
+                    <strong class="editable">定期创新</strong>
+                    <p class="editable">推出季节限定、联名款等保持新鲜感。</p>
+                </div>
+                <div class="factor-item">
+                    <strong class="editable">社交媒体运营</strong>
+                    <p class="editable">通过小红书、抖音等平台传播IP故事。</p>
+                </div>
+                <div class="factor-item">
+                    <strong class="editable">用户互动</strong>
+                    <p class="editable">邀请用户参与IP设计、命名等，增强参与感。</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="editable">总结</h2>
+            <div class="conclusion">
+                <p class="editable">儿童泳装IP设计的成功关键在于：<strong>选择一个大众熟知、简洁易识别、符合品牌理念的自然元素，通过现代极简的设计风格和活泼的色彩搭配，在多个应用场景中持续呈现，最终建立起独特的品牌资产。</strong></p>
+                <p class="editable">Keep应该采用<strong>自有IP形象</strong>而非授权合作，这样可以长期积累品牌资产，并保持品牌的独特性和自主性。推荐选择<strong>小云朵</strong>、<strong>小太阳</strong>或<strong>小闪电</strong>作为核心IP元素。</p>
+            </div>
+        </section>
+
+        <footer>
+            <p class="editable">Keep儿童泳装IP设计调研报告 | 基于国内外品牌深入分析</p>
+        </footer>
+    </div>
+
+    <!-- 编辑文本模态框 -->
+    <div id="textModal" class="modal">
+        <div class="modal-content">
+            <h3>编辑文本</h3>
+            <textarea id="textInput" placeholder="输入文本内容"></textarea>
+            <div class="modal-buttons">
+                <button onclick="closeTextModal()">取消</button>
+                <button class="confirm" onclick="saveTextEdit()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 插入图片模态框 -->
+    <div id="imageModal" class="modal">
+        <div class="modal-content">
+            <h3>插入图片</h3>
+            <label>选择图片：</label>
+            <input type="file" id="imageInput" accept="image/*" style="width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px;">
+            <div class="modal-buttons">
+                <button onclick="closeImageModal()">取消</button>
+                <button class="confirm" onclick="insertImage()">插入</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let editMode = true;
+        let currentEditElement = null;
+        let imageInsertTarget = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateEditMode();
+            setupEditableElements();
+        });
+
+        // 编辑模式切换
+        document.getElementById('editToggle').addEventListener('click', function() {
+            editMode = !editMode;
+            updateEditMode();
+        });
+
+        function updateEditMode() {
+            const body = document.body;
+            const toggle = document.getElementById('editToggle');
+            const indicator = document.getElementById('indicator');
+
+            if (editMode) {
+                body.classList.add('edit-mode');
+                toggle.classList.add('active');
+                toggle.textContent = '退出编辑';
+                indicator.textContent = '编辑模式已启用';
+            } else {
+                body.classList.remove('edit-mode');
+                toggle.classList.remove('active');
+                toggle.textContent = '进入编辑';
+                indicator.textContent = '查看模式';
+            }
+        }
+
+        // 设置可编辑元素
+        function setupEditableElements() {
+            const editables = document.querySelectorAll('.editable');
+            editables.forEach(el => {
+                el.addEventListener('click', function(e) {
+                    if (editMode) {
+                        e.stopPropagation();
+                        currentEditElement = this;
+                        document.getElementById('textInput').value = this.textContent;
+                        document.getElementById('textModal').classList.add('show');
+                    }
+                });
+            });
+        }
+
+        // 保存文本编辑
+        function saveTextEdit() {
+            if (currentEditElement) {
+                currentEditElement.textContent = document.getElementById('textInput').value;
+            }
+            closeTextModal();
+        }
+
+        function closeTextModal() {
+            document.getElementById('textModal').classList.remove('show');
+            currentEditElement = null;
+        }
+
+        // 插入图片
+        document.getElementById('addImageBtn').addEventListener('click', function() {
+            if (editMode) {
+                imageInsertTarget = document.querySelector('section:nth-child(2)');
+                document.getElementById('imageModal').classList.add('show');
+            }
+        });
+
+        function insertImage() {
+            const file = document.getElementById('imageInput').files[0];
+            if (file && imageInsertTarget) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const container = document.createElement('div');
+                    container.className = 'image-container';
+                    container.innerHTML = `
+                        <img src="${e.target.result}" alt="插入的图片">
+                        <button class="remove-image" onclick="this.parentElement.remove()">删除</button>
+                    `;
+                    imageInsertTarget.appendChild(container);
+                    closeImageModal();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('show');
+            document.getElementById('imageInput').value = '';
+            imageInsertTarget = null;
+        }
+
+        // 保存功能
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            const html = document.documentElement.outerHTML;
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ip_design_report_' + new Date().getTime() + '.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('报告已保存！');
+        });
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(e) {
+            const textModal = document.getElementById('textModal');
+            const imageModal = document.getElementById('imageModal');
+            if (e.target === textModal) {
+                closeTextModal();
+            }
+            if (e.target === imageModal) {
+                closeImageModal();
+            }
+        });
+    </script>
+</body>
+</html>
